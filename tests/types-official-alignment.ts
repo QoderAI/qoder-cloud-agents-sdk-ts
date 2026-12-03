@@ -80,3 +80,36 @@ const savedVersions: Array<number | 'latest'> = (agentWithRoster.multiagent?.age
 // @ts-expect-error Session Agent references still pin numeric versions.
 const sessionLatest: M.SessionCreateParams = { agent: { type: 'agent', id: 'agent_latest', version: 'latest' }, environment_id: 'env' };
 void [latestRoster, savedVersions, sessionLatest];
+
+const managedFollowUp: M.SessionEventSendParams = { busy_mode: 'steer', events: [{ type: 'user.message', content: [{ type: 'text', text: 'Check login first' }] }] };
+const rejectBusy: M.SessionEventSendParams = { busy_mode: 'reject', events: [] };
+const patchSessionAgent: M.SessionUpdateParams = { agent: { name: 'helper', description: 'Updated session snapshot', model: 'auto', system: 'Be concise', skills: [], tools: [], mcp_servers: [] }, betas: ['session-agent-patch-2026-07-21', 'browser-use-2026-07-14'] };
+const partialSessionAgent: M.ManagedAgentsSessionAgentUpdateParam = { description: 'Updated snapshot' };
+// @ts-expect-error Session Agent name and description patches are strings, not null.
+const invalidSessionAgentName: M.ManagedAgentsSessionAgentUpdateParam = { name: null, description: null };
+const knownStopReasons: Array<M.ManagedAgentsSessionStatusIdleEventStopReasonUnion> = [
+  { type: 'end_turn' }, { type: 'requires_action', event_ids: ['tool'] },
+  { type: 'max_tokens' }, { type: 'max_turns' }, { type: 'cancelled' },
+  { type: 'error' }, { type: 'retries_exhausted' }, { type: 'budget_reached' },
+];
+const threadStopReasons: Array<M.ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion> = knownStopReasons;
+const pendingToolIDs: Array<string> = knownStopReasons.flatMap(reason => reason.type === 'requires_action' ? reason.event_ids : []);
+const messageImage: M.ManagedAgentsUserMessageEventParamsContentUnion = { type: 'image', source: { type: 'url', url: 'https://example.com/image.png' } };
+declare const toolDocument: M.ManagedAgentsDocumentBlockParam;
+declare const toolSearch: M.ManagedAgentsSearchResultBlockParam;
+const customToolContent: Array<M.ManagedAgentsUserCustomToolResultEventParamsContentUnion> = [toolDocument, toolSearch];
+const toolContent: Array<M.ManagedAgentsUserToolResultEventParamsContentUnion> = [toolDocument, toolSearch];
+declare const historyDocument: M.ManagedAgentsDocumentBlock;
+declare const historyRedacted: M.ManagedAgentsRedactedBlock;
+const historyContent: Array<M.ManagedAgentsUserMessageEventContentUnion> = [historyDocument, historyRedacted];
+// @ts-expect-error Busy mode is reject or steer.
+const invalidBusyMode: M.SessionEventSendParams = { busy_mode: 'queue', events: [] };
+// @ts-expect-error User messages do not accept document blocks; tool results still do.
+const invalidMessageDocument: M.ManagedAgentsUserMessageEventParamsContentUnion = toolDocument;
+// @ts-expect-error Redacted blocks are response-only for user messages.
+const invalidMessageRedacted: M.ManagedAgentsUserMessageEventParamsContentUnion = { type: 'redacted' };
+// @ts-expect-error Search results belong in tool results, not user messages.
+const invalidMessageSearch: M.ManagedAgentsUserMessageEventParamsContentUnion = toolSearch;
+// @ts-expect-error Pending tool actions require event IDs.
+const invalidPendingReason: M.ManagedAgentsSessionStatusIdleEventStopReasonUnion = { type: 'requires_action' };
+void [managedFollowUp, rejectBusy, patchSessionAgent, partialSessionAgent, invalidSessionAgentName, threadStopReasons, pendingToolIDs, messageImage, customToolContent, toolContent, historyContent, invalidBusyMode, invalidMessageDocument, invalidMessageRedacted, invalidMessageSearch, invalidPendingReason];

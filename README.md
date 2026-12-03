@@ -137,6 +137,28 @@ SAT use `{ authMode: 'sa', accessToken }`. `accessToken` also accepts a callback
 `QODER_ACCESS_TOKEN` supplies the selected mode's token; only PAT mode falls back
 to `QODER_PAT`. Ordinary clients never automatically read `QODER_SA_KEY`.
 
+Managed-only integrations can send the full SA Key directly as a Bearer token
+through the existing `accessToken` option, without SAT exchange or renewal:
+
+```ts
+import { ManagedClient } from 'qca-sdk';
+
+const saKey = process.env.QODER_SA_KEY;
+if (!saKey?.trim()) throw new Error('Configure QODER_SA_KEY');
+const managed = new ManagedClient({
+  authMode: 'sa',
+  accessToken: saKey,
+  baseURL: 'https://api.qoder.com/api/v1/cloud',
+});
+await managed.agents.list({ limit: 1 });
+```
+
+For CN, select `https://api.qoder.com.cn/api/v1/cloud`. The Service Account still
+needs API permissions and Managed workspace bindings. This explicit option does
+not enable automatic `QODER_SA_KEY` loading. Forward accepts PAT or SAT, not a
+direct SA Key. Keep SAT exchange when using Forward, sharing credentials across
+both clients, or requiring short-lived tokens.
+
 For automatic SAT exchange, explicitly construct a shared credential:
 
 ```ts

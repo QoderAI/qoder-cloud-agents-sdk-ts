@@ -2946,6 +2946,11 @@
   },
   "ManagedAgentsSessionAgentUpdateParam": {
     "properties": [
+      "name",
+      "description",
+      "model",
+      "system",
+      "skills",
       "mcp_servers",
       "tools"
     ]
@@ -3181,6 +3186,16 @@
     "properties": [
       "type",
       "event_ids"
+    ],
+    "variants": [
+      "ManagedAgentsSessionEndTurn",
+      "ManagedAgentsSessionRequiresAction",
+      "ManagedAgentsSessionRetriesExhausted",
+      "ManagedAgentsSessionBudgetReached",
+      "ManagedAgentsSessionMaxTokens",
+      "ManagedAgentsSessionMaxTurns",
+      "ManagedAgentsSessionCancelled",
+      "ManagedAgentsSessionError"
     ]
   },
   "ManagedAgentsSessionStatusRescheduledEvent": {
@@ -3323,6 +3338,9 @@
     "properties": [
       "type",
       "event_ids"
+    ],
+    "variants": [
+      "ManagedAgentsSessionStatusIdleEventStopReasonUnion"
     ]
   },
   "ManagedAgentsSessionThreadStatusRescheduledEvent": {
@@ -3979,9 +3997,7 @@
   "ManagedAgentsUserMessageEventParamsContentUnion": {
     "variants": [
       "ManagedAgentsTextBlockParam",
-      "ManagedAgentsImageBlockParam",
-      "ManagedAgentsDocumentBlockParam",
-      "ManagedAgentsRedactedBlockParam"
+      "ManagedAgentsImageBlockParam"
     ]
   },
   "ManagedAgentsUserToolConfirmationEvent": {
@@ -4630,6 +4646,7 @@
   "SessionEventSendParams": {
     "properties": [
       "events",
+      "busy_mode",
       "workspace_id",
       "betas"
     ]

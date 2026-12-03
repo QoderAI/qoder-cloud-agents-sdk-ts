@@ -6,4 +6,4 @@
 
 # Type Alias: ManagedAgentsUserMessageEventParamsContentUnion
 
-> **ManagedAgentsUserMessageEventParamsContentUnion** = [`ManagedAgentsTextBlockParam`](../interfaces/ManagedAgentsTextBlockParam.md) \| [`ManagedAgentsImageBlockParam`](../interfaces/ManagedAgentsImageBlockParam.md) \| [`ManagedAgentsDocumentBlockParam`](../interfaces/ManagedAgentsDocumentBlockParam.md) \| [`ManagedAgentsRedactedBlockParam`](../interfaces/ManagedAgentsRedactedBlockParam.md)
+> **ManagedAgentsUserMessageEventParamsContentUnion** = [`ManagedAgentsTextBlockParam`](../interfaces/ManagedAgentsTextBlockParam.md) \| [`ManagedAgentsImageBlockParam`](../interfaces/ManagedAgentsImageBlockParam.md)

@@ -331,7 +331,11 @@ test('All README TypeScript snippets compile against public entry points without
   const snippets = [...readme.matchAll(/^```ts\s*\n([\s\S]*?)^```\s*$/gm)].map(match => match[1]);
   assert.ok(snippets.length >= 3, 'Capability examples must remain present');
   // Same illustrative globals as docs-check; locally declared clients remain fully typed.
-  const virtualFiles = new Map([[path.join(root, 'tests', '__readme-globals.d.ts'), `
+  const canonicalPath = name => {
+    const normalized = path.resolve(name).replaceAll('\\', '/');
+    return ts.sys.useCaseSensitiveFileNames ? normalized : normalized.toLowerCase();
+  };
+  const virtualFiles = new Map([[canonicalPath(path.join(root, 'tests', '__readme-globals.d.ts')), `
     declare const ForwardClient: typeof import('qca-sdk').ForwardClient;
     declare const ManagedClient: typeof import('qca-sdk').ManagedClient;
     declare const client: any;
@@ -346,7 +350,7 @@ test('All README TypeScript snippets compile against public entry points without
     declare const fs: any;
     declare module 'node:fs';
   `]]);
-  snippets.forEach((snippet, i) => virtualFiles.set(path.join(root, 'tests', `__readme-snippet-${i}.mts`), snippet));
+  snippets.forEach((snippet, snippetIndex) => virtualFiles.set(canonicalPath(path.join(root, 'tests', `__readme-snippet-${snippetIndex}.mts`)), snippet));
   const options = {
     noEmit: true, strict: true, target: ts.ScriptTarget.ES2022,
     lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
@@ -358,10 +362,10 @@ test('All README TypeScript snippets compile against public entry points without
   const readFile = host.readFile.bind(host);
   const fileExists = host.fileExists.bind(host);
   const getSourceFile = host.getSourceFile.bind(host);
-  host.readFile = name => virtualFiles.get(name) ?? readFile(name);
-  host.fileExists = name => virtualFiles.has(name) || fileExists(name);
-  host.getSourceFile = (name, version, onError, shouldCreateNewSourceFile) => virtualFiles.has(name)
-    ? ts.createSourceFile(name, virtualFiles.get(name), version, true)
+  host.readFile = name => virtualFiles.get(canonicalPath(name)) ?? readFile(name);
+  host.fileExists = name => virtualFiles.has(canonicalPath(name)) || fileExists(name);
+  host.getSourceFile = (name, version, onError, shouldCreateNewSourceFile) => virtualFiles.has(canonicalPath(name))
+    ? ts.createSourceFile(name, virtualFiles.get(canonicalPath(name)), version, true)
     : getSourceFile(name, version, onError, shouldCreateNewSourceFile);
   const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram([...virtualFiles.keys()], options, host));
   assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
