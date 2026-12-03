@@ -5,6 +5,28 @@ existing `0.1.0` release; earlier development prereleases are not listed.
 
 ## [Unreleased]
 
+## [0.17.0]
+
+### Added
+
+- Type Managed Session event `busy_mode` as `reject` or `steer`, enabling typed follow-up messages while a turn is running. Omission retains the service default, `reject`; pending tool actions must be resolved before steering.
+- Type Managed Session Agent patch `name` and `description`, and document `session-agent-patch-2026-07-21` for model, system, skills, name, and description updates. Browser tools additionally require `browser-use-2026-07-14`; array fields replace saved values and omitted fields remain unchanged.
+- Document direct Managed SA Key authentication through `{ authMode: 'sa', accessToken: saKey }`, without SAT exchange. Forward still requires PAT or SAT, and automatic shared SAT credentials retain their behavior.
+
+### Fixed
+
+- Include `max_tokens`, `max_turns`, `cancelled`, and `error` in Managed Session and Thread idle stop-reason types. Idle is not proof of task success or termination; unknown future values remain preserved at runtime and must not be treated as success.
+
+### Breaking changes
+
+- Managed `user.message` request content now accepts only text and image blocks. Historical response content and tool-result document/search-result content remain unchanged.
+- Exhaustive switches over Managed Session or Thread stop reasons must handle the four newly declared reasons.
+
+### Migration
+
+- Remove document, redacted, or search-result blocks from `user.message` requests. Send documents and search results through the applicable tool-result event instead; do not submit redacted response blocks as user input.
+- Handle `requires_action` using its `event_ids`, distinguish incomplete/cancelled/error turns from `end_turn`, and keep a non-success fallback for unknown future stop reasons. Session Agent patches affect subsequent turns and do not update the source Agent version; wait until idle for a clear turn boundary.
+
 ## [0.16.0]
 
 ### Added

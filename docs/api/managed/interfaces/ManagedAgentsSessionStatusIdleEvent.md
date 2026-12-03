@@ -30,7 +30,9 @@ A timestamp in RFC 3339 format
 
 > **stop\_reason**: [`ManagedAgentsSessionStatusIdleEventStopReasonUnion`](../type-aliases/ManagedAgentsSessionStatusIdleEventStopReasonUnion.md)
 
-The agent completed its turn naturally and is ready for the next user message.
+Why execution stopped or is waiting. Idle does not imply task success or
+Session termination. Tolerate unknown reason types without treating them as
+success.
 
 ***
 

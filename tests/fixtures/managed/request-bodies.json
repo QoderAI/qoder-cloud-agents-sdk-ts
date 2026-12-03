@@ -89,6 +89,22 @@
     }
   },
   {
+    "id": "sessions.events.send",
+    "doc": "sessions/events/send",
+    "case": 2,
+    "body": {
+      "busy_mode": "steer",
+      "events": [
+        {
+          "type": "user.message",
+          "content": [
+            { "type": "text", "text": "Please check the login flow first." }
+          ]
+        }
+      ]
+    }
+  },
+  {
     "id": "vaults.create",
     "doc": "vaults/create.md",
     "case": 1,
@@ -339,6 +355,20 @@
       "agent": {
         "tools": [],
         "mcp_servers": []
+      }
+    }
+  },
+  {
+    "id": "sessions.update",
+    "doc": "sessions/update",
+    "case": 2,
+    "body": {
+      "agent": {
+        "name": "helper",
+        "description": "Updated session snapshot",
+        "model": "auto",
+        "system": "Be concise",
+        "skills": []
       }
     }
   }
