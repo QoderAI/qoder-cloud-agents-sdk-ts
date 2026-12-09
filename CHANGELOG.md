@@ -5,13 +5,10 @@ existing `0.1.0` release; earlier development prereleases are not listed.
 
 ## [Unreleased]
 
-## [0.17.0]
-
 ### Added
 
 - Type Managed Session event `busy_mode` as `reject` or `steer`, enabling typed follow-up messages while a turn is running. Omission retains the service default, `reject`; pending tool actions must be resolved before steering.
 - Type Managed Session Agent patch `name` and `description`, and document `session-agent-patch-2026-07-21` for model, system, skills, name, and description updates. Browser tools additionally require `browser-use-2026-07-14`; array fields replace saved values and omitted fields remain unchanged.
-- Document direct Managed SA Key authentication through `{ authMode: 'sa', accessToken: saKey }`, without SAT exchange. Forward still requires PAT or SAT, and automatic shared SAT credentials retain their behavior.
 
 ### Fixed
 
