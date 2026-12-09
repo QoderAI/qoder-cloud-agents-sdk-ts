@@ -80,3 +80,56 @@ test('Managed Agent roster keeps "latest" child versions in requests and respons
   const agent = await client.agents.create({ name: 'coordinator', model: 'auto', multiagent });
   assert.deepEqual(agent.multiagent.agents.map(entry => entry.version), ['latest', 3]);
 });
+
+for (const busy_mode of [undefined, 'reject', 'steer']) test(`Managed follow-up busy mode: ${busy_mode ?? 'omitted'}`, async () => {
+  const events = [{ type: 'user.message', content: [{ type: 'text', text: 'Check login first' }] }];
+  const body = { events, ...(busy_mode === undefined ? {} : { busy_mode }) };
+  const client = testClient('managed', async request => {
+    assert.equal(request.method, 'POST');
+    assert.equal(new URL(request.url).pathname, '/api/v1/cloud/sessions/sess/events');
+    assert.equal(new URL(request.url).search, '');
+    assert.equal(request.headers.get('qoder-workspace-id'), 'workspace');
+    assert.deepEqual(await request.json(), body);
+    return response({ data: [] });
+  });
+  await client.sessions.events.send('sess', { ...body, workspace_id: 'workspace' });
+});
+
+for (const agent of [
+  { name: 'helper', description: 'Updated snapshot', model: { id: 'auto', effort: 'high' }, system: 'Be concise', skills: [], tools: [{ type: 'browser_toolset_20260714' }], mcp_servers: [] },
+  { description: 'Updated snapshot' },
+  { tools: [], mcp_servers: [] },
+]) test(`Managed Session agent patch preserves omission and replacement: ${JSON.stringify(agent)}`, async () => {
+  const betas = agent.tools?.some(tool => tool.type === 'browser_toolset_20260714')
+    ? ['session-agent-patch-2026-07-21', 'browser-use-2026-07-14']
+    : Object.hasOwn(agent, 'name') || Object.hasOwn(agent, 'description') ? ['session-agent-patch-2026-07-21'] : [];
+  const client = testClient('managed', async request => {
+    assert.equal(request.method, 'POST');
+    assert.equal(new URL(request.url).pathname, '/api/v1/cloud/sessions/sess');
+    assert.equal(request.headers.get('qoder-workspace-id'), 'workspace');
+    assert.equal(request.headers.get('x-qoder-beta'), betas.length ? betas.join(',') : null);
+    assert.deepEqual(await request.json(), { agent });
+    return response({ id: 'sess', agent: { ...agent, version: 1 } });
+  });
+  const saved = await client.sessions.update('sess', { agent, workspace_id: 'workspace', ...(betas.length ? { betas } : {}) });
+  assert.deepEqual(saved.agent, { ...agent, version: 1 });
+});
+
+test('Managed Session and Thread history/SSE retain all known and future idle reasons', async () => {
+  const reasons = ['end_turn', 'requires_action', 'max_tokens', 'max_turns', 'cancelled', 'error', 'retries_exhausted', 'budget_reached', 'future_reason'];
+  const events = reasons.flatMap(reason => ['session.status_idle', 'session.thread_status_idle'].map(type => ({
+    id: `${type}-${reason}`, type, processed_at: '2026-12-03T00:00:00Z',
+    ...(type === 'session.thread_status_idle' ? { session_thread_id: 'thread', agent_name: 'helper' } : {}),
+    stop_reason: { type: reason, ...(reason === 'requires_action' ? { event_ids: ['tool'] } : {}) },
+  })));
+  const client = testClient('managed', request => new URL(request.url).pathname.endsWith('/stream')
+    ? new Response(events.map(event => `id: ${event.id}\ndata: ${JSON.stringify(event)}\n\n`).join(''), { headers: { 'content-type': 'text/event-stream' } })
+    : response({ data: events, has_more: false }));
+  assert.deepEqual((await client.sessions.events.list('sess')).data, events);
+  assert.deepEqual((await client.sessions.threads.events.list('thread', { session_id: 'sess' })).data, events);
+  for (const stream of [await client.sessions.events.streamEvents('sess'), await client.sessions.threads.events.streamEvents('thread', { session_id: 'sess' })]) {
+    const received = [];
+    for await (const event of stream) received.push(event);
+    assert.deepEqual(received, events);
+  }
+});

@@ -34,6 +34,26 @@ for (const [Client, resource] of [[sdk.ForwardClient,'templates'], [sdk.ManagedC
   });
 }
 
+for (const host of ['https://api.qoder.com', 'https://api.qoder.com.cn']) {
+  test(`Managed direct SA Key uses accessToken without exchange: ${host}`, async () => {
+    const requests = [];
+    const client = new sdk.ManagedClient({
+      authMode: 'sa', accessToken: 'test-direct-sa-key', baseURL: `${host}/api/v1/cloud`,
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        requests.push(request);
+        assert.equal(new URL(request.url).pathname, '/api/v1/cloud/agents');
+        assert.equal(new URL(request.url).origin, host);
+        assert.equal(request.headers.get('authorization'), 'Bearer test-direct-sa-key');
+        return response({ data: [], has_more: false });
+      },
+    });
+    await client.agents.list({ limit: 1 });
+    await client.withOptions({}).agents.list({ limit: 1 });
+    assert.equal(requests.length, 2);
+  });
+}
+
 test('shared SA credential exchanges once, keeps key off API requests and validates region', async () => {
   const exchanges = [], api = [];
   const credential = new sdk.ServiceAccountCredential(config(async (input, init) => { exchanges.push(new Request(input,init)); return tokenResponse(); }));

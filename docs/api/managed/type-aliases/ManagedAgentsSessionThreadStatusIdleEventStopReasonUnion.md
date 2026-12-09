@@ -6,10 +6,11 @@
 
 # Type Alias: ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion
 
-> **ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion** = [`ManagedAgentsSessionEndTurn`](../interfaces/ManagedAgentsSessionEndTurn.md) \| [`ManagedAgentsSessionRequiresAction`](../interfaces/ManagedAgentsSessionRequiresAction.md) \| [`ManagedAgentsSessionRetriesExhausted`](../interfaces/ManagedAgentsSessionRetriesExhausted.md) \| [`ManagedAgentsSessionBudgetReached`](../interfaces/ManagedAgentsSessionBudgetReached.md)
+> **ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion** = [`ManagedAgentsSessionStatusIdleEventStopReasonUnion`](ManagedAgentsSessionStatusIdleEventStopReasonUnion.md)
 
 ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion contains all
 possible properties and values from `ManagedAgentsSessionEndTurn`,
 `ManagedAgentsSessionRequiresAction`,
-`ManagedAgentsSessionRetriesExhausted`,
-`ManagedAgentsSessionBudgetReached`.
+`ManagedAgentsSessionRetriesExhausted`, `ManagedAgentsSessionBudgetReached`,
+`ManagedAgentsSessionMaxTokens`, `ManagedAgentsSessionMaxTurns`,
+`ManagedAgentsSessionCancelled`, and `ManagedAgentsSessionError`.

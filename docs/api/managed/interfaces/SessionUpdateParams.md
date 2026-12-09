@@ -12,9 +12,11 @@
 
 > `optional` **agent?**: [`ManagedAgentsSessionAgentUpdateParam`](ManagedAgentsSessionAgentUpdateParam.md) \| `null`
 
-Mid-session agent configuration update. Only `tools` and `mcp_servers` are
-updatable. Full replacement: the provided array becomes the new value. To
-preserve existing entries, GET the session, modify the array, and POST it back.
+Mid-session agent configuration update. Updating model, system, skills, name,
+or description requires `session-agent-patch-2026-07-21` in `betas`.
+Tools, MCP servers, and skills replace their arrays; omit fields to preserve.
+Wait until idle for a clear turn boundary. Browser tools additionally require
+`browser-use-2026-07-14`. Updates do not change the source Agent version.
 
 ***
 

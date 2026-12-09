@@ -7,8 +7,9 @@ import ts from 'typescript';
 // The baseline is a frozen snapshot of the upstream wire contract: for every type
 // the Managed surface exposes, the JSON property names it must declare, the native
 // union variants it must accept, and the request bodies it flattens into itself.
-// It was read from the published API schema, not from this SDK's sources, and this
-// test neither imports nor runs the code generator. Every listed property must be
+// It was read from the published API schema, with Managed Session send, update,
+// and event schemas aligned to docs.qoder.com on 2026-12-03. This test neither
+// imports nor runs the code generator. Every listed property must be
 // explicitly declared; a string index signature cannot satisfy it. A type with an
 // empty entry only has to stay exported.
 const expected = JSON.parse(readFileSync(new URL('./fixtures/managed/wire-fields.json', import.meta.url), 'utf8'));
@@ -58,7 +59,7 @@ function preservesVariant(notation, target) {
   return preserves(declared(notation), target);
 }
 
-test('Managed wire parity: all 695 pinned types keep their 2569 wire properties, native variants and flattened bodies', () => {
+test('Managed wire parity: all 695 pinned types keep their 2582 wire properties, native variants and flattened bodies', () => {
   assert.equal(Object.keys(expected).length, 695);
   const diagnostics = ts.getPreEmitDiagnostics(program);
   assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
@@ -96,10 +97,10 @@ test('Managed wire parity: all 695 pinned types keep their 2569 wire properties,
       if (!index || !(index.flags & ts.TypeFlags.Unknown)) failures.push(`${name}: JSON Schema extension keyword support missing`);
     }
   }
-  assert.equal(properties, 2304, 'Wire property inventory changed');
-  assert.equal(variants, 261, 'Native union adapter inventory changed');
+  assert.equal(properties, 2310, 'Wire property inventory changed');
+  assert.equal(variants, 268, 'Native union adapter inventory changed');
   assert.equal(bodies, 3, 'Flattened body adapter inventory changed');
   assert.equal(extras, 1);
-  assert.equal(properties + variants + bodies + extras, 2569);
+  assert.equal(properties + variants + bodies + extras, 2582);
   assert.deepEqual(failures, []);
 });

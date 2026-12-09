@@ -6998,11 +6998,14 @@ export interface ManagedAgentsSessionAgentToolUnionDefaultConfigPermissionPolicy
 export type ManagedAgentsSessionAgentType = "agent";
 
 /**
- * Mid-session agent configuration update. Only `tools` and `mcp_servers` are
- * updatable. Full replacement: the provided array becomes the new value. To
- * preserve existing entries, GET the session, modify the array, and POST it back.
+ * Mid-session agent configuration update. Updating model, system, skills, name,
+ * or description requires `session-agent-patch-2026-07-21` in `betas`.
+ * Tools, MCP servers, and skills replace their arrays; omit fields to preserve.
+ * Updates affect subsequent turns, not the source Agent or its version.
  */
 export interface ManagedAgentsSessionAgentUpdateParam {
+  name?: string;
+  description?: string;
   model?: ManagedAgentsModelConfigParams | null;
   system?: string | null;
   skills?: Array<ManagedAgentsSkillParamsUnion> | null;
@@ -7414,9 +7417,11 @@ export interface SessionUpdateParams {
    */
   metadata?: Record<string, unknown> | null;
   /**
-   * Mid-session agent configuration update. Only `tools` and `mcp_servers` are
-   * updatable. Full replacement: the provided array becomes the new value. To
-   * preserve existing entries, GET the session, modify the array, and POST it back.
+   * Mid-session agent configuration update. Updating model, system, skills, name,
+   * or description requires `session-agent-patch-2026-07-21` in `betas`.
+   * Tools, MCP servers, and skills replace their arrays; omit fields to preserve.
+   * Wait until idle for a clear turn boundary. Browser tools additionally require
+   * `browser-use-2026-07-14`. Updates do not change the source Agent version.
    */
   agent?: ManagedAgentsSessionAgentUpdateParam | null;
   /**
@@ -8683,6 +8688,22 @@ export interface ManagedAgentsSessionEndTurn {
 
 export type ManagedAgentsSessionEndTurnType = "end_turn";
 
+export interface ManagedAgentsSessionMaxTokens {
+  type: "max_tokens";
+}
+
+export interface ManagedAgentsSessionMaxTurns {
+  type: "max_turns";
+}
+
+export interface ManagedAgentsSessionCancelled {
+  type: "cancelled";
+}
+
+export interface ManagedAgentsSessionError {
+  type: "error";
+}
+
 /**
  * An error event indicating a problem occurred during session execution.
  */
@@ -8805,7 +8826,9 @@ export interface ManagedAgentsSessionStatusIdleEvent {
    */
   processed_at: string;
   /**
-   * The agent completed its turn naturally and is ready for the next user message.
+   * Why execution stopped or is waiting. Idle does not imply task success or
+   * Session termination. Tolerate unknown reason types without treating them as
+   * success.
    */
   stop_reason: ManagedAgentsSessionStatusIdleEventStopReasonUnion;
   /**
@@ -8818,10 +8841,11 @@ export interface ManagedAgentsSessionStatusIdleEvent {
  * ManagedAgentsSessionStatusIdleEventStopReasonUnion contains all possible
  * properties and values from `ManagedAgentsSessionEndTurn`,
  * `ManagedAgentsSessionRequiresAction`,
- * `ManagedAgentsSessionRetriesExhausted`,
- * `ManagedAgentsSessionBudgetReached`.
+ * `ManagedAgentsSessionRetriesExhausted`, `ManagedAgentsSessionBudgetReached`,
+ * `ManagedAgentsSessionMaxTokens`, `ManagedAgentsSessionMaxTurns`,
+ * `ManagedAgentsSessionCancelled`, and `ManagedAgentsSessionError`.
  */
-export type ManagedAgentsSessionStatusIdleEventStopReasonUnion = ManagedAgentsSessionEndTurn | ManagedAgentsSessionRequiresAction | ManagedAgentsSessionRetriesExhausted | ManagedAgentsSessionBudgetReached;
+export type ManagedAgentsSessionStatusIdleEventStopReasonUnion = ManagedAgentsSessionEndTurn | ManagedAgentsSessionRequiresAction | ManagedAgentsSessionRetriesExhausted | ManagedAgentsSessionBudgetReached | ManagedAgentsSessionMaxTokens | ManagedAgentsSessionMaxTurns | ManagedAgentsSessionCancelled | ManagedAgentsSessionError;
 
 export type ManagedAgentsSessionStatusIdleEventType = "session.status_idle";
 
@@ -8937,7 +8961,9 @@ export interface ManagedAgentsSessionThreadStatusIdleEvent {
    */
   session_thread_id: string;
   /**
-   * The agent completed its turn naturally and is ready for the next user message.
+   * Why execution stopped or is waiting. Idle does not imply task success or
+   * Session termination. Tolerate unknown reason types without treating them as
+   * success.
    */
   stop_reason: ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion;
   /**
@@ -8950,10 +8976,11 @@ export interface ManagedAgentsSessionThreadStatusIdleEvent {
  * ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion contains all
  * possible properties and values from `ManagedAgentsSessionEndTurn`,
  * `ManagedAgentsSessionRequiresAction`,
- * `ManagedAgentsSessionRetriesExhausted`,
- * `ManagedAgentsSessionBudgetReached`.
+ * `ManagedAgentsSessionRetriesExhausted`, `ManagedAgentsSessionBudgetReached`,
+ * `ManagedAgentsSessionMaxTokens`, `ManagedAgentsSessionMaxTurns`,
+ * `ManagedAgentsSessionCancelled`, and `ManagedAgentsSessionError`.
  */
-export type ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion = ManagedAgentsSessionEndTurn | ManagedAgentsSessionRequiresAction | ManagedAgentsSessionRetriesExhausted | ManagedAgentsSessionBudgetReached;
+export type ManagedAgentsSessionThreadStatusIdleEventStopReasonUnion = ManagedAgentsSessionStatusIdleEventStopReasonUnion;
 
 export type ManagedAgentsSessionThreadStatusIdleEventType = "session.thread_status_idle";
 
@@ -9757,7 +9784,7 @@ export interface ManagedAgentsUserMessageEventParams {
   type: ManagedAgentsUserMessageEventParamsType;
 }
 
-export type ManagedAgentsUserMessageEventParamsContentUnion = ManagedAgentsTextBlockParam | ManagedAgentsImageBlockParam | ManagedAgentsDocumentBlockParam | ManagedAgentsRedactedBlockParam;
+export type ManagedAgentsUserMessageEventParamsContentUnion = ManagedAgentsTextBlockParam | ManagedAgentsImageBlockParam;
 
 export type ManagedAgentsUserMessageEventParamsType = "user.message";
 
@@ -9934,9 +9961,12 @@ export type SessionEventListParamsOrder = "asc" | "desc";
 
 export interface SessionEventSendParams {
   /**
-   * Events to send to the `session`.
+   * Events to send to the `session`. Use `busy_mode: 'steer'` for follow-up user
+   * messages while running; resolve pending tool actions first. Omit busy_mode
+   * to use the service default, 'reject'.
    */
   events: Array<ManagedAgentsEventParamsUnion>;
+  busy_mode?: 'reject' | 'steer';
   workspace_id?: string;
   /**
    * Optional header to specify the beta version(s) you want to use.
